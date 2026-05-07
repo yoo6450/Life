@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>삶을 주 단위로</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Jost:wght@300;400;500&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: #f0e8f0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    :root {
+      --serif: 'Cormorant Garamond', Georgia, serif;
+      --sans: 'Jost', sans-serif;
+      --bg: #f9e8e4;
+      --rule: rgba(30,80,160,0.15);
+      --ink: #0a1a6e;
+      --ink-soft: #1a3a9e;
+      --ink-faint: #5570c8;
+      --dot-past: #3355bb;
+      --dot-now: #0a1a6e;
+      --ds: 7px;
+      --dg: 4px;
+    }
+
+    #app {
+      font-family: var(--sans);
+      background: var(--bg);
+      padding: 3rem 2.5rem 4rem;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 860px;
+    }
+
+    .phase { display: none; }
+    .phase.on { display: block; }
+
+    .p1-eyebrow {
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      margin: 0 0 2rem;
+    }
+    .p1-title {
+      font-family: var(--serif);
+      font-size: 59px;
+      font-weight: 300;
+      font-style: italic;
+      color: var(--ink);
+      margin: 0 0 1.25rem;
+      line-height: 1.15;
+    }
+    .p1-body {
+      font-size: 21px;
+      font-weight: 300;
+      color: var(--ink-soft);
+      line-height: 1.9;
+      margin: 0 0 3.5rem;
+    }
+    .field-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 480px;
+    }
+    .field-label {
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+    }
+    .field-block input[type="date"] {
+      font-family: var(--sans);
+      font-size: 25px;
+      font-weight: 300;
+      padding: 14px 0;
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid rgba(30,80,160,0.3);
+      border-radius: 0;
+      color: var(--ink);
+      width: 100%;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    .field-block input[type="date"]:focus {
+      border-bottom-color: var(--ink);
+    }
+    .btn-go {
+      margin-top: 2.5rem;
+      font-family: var(--sans);
+      font-size: 17px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0;
+      background: none;
+      border: none;
+      color: var(--ink-soft);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: color 0.2s;
+    }
+    .btn-go:hover { color: var(--ink); }
+    .btn-go-line {
+      display: block;
+      width: 40px;
+      height: 1px;
+      background: currentColor;
+      transition: width 0.25s;
+    }
+    .btn-go:hover .btn-go-line { width: 60px; }
+
+    .p2-eyebrow {
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      margin: 0 0 0.6rem;
+    }
+    .p2-title {
+      font-family: var(--serif);
+      font-size: 53px;
+      font-weight: 300;
+      font-style: italic;
+      color: var(--ink);
+      margin: 0 0 0.35rem;
+      line-height: 1.2;
+    }
+    .p2-sub {
+      font-size: 18px;
+      font-weight: 300;
+      color: var(--ink-faint);
+      margin: 0 0 3rem;
+      letter-spacing: 0.03em;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border-top: 1px solid var(--rule);
+      margin-bottom: 3rem;
+    }
+    .stat {
+      padding: 1.5rem 0;
+      border-bottom: 1px solid var(--rule);
+    }
+    .stat + .stat {
+      padding-left: 1.25rem;
+      border-left: 1px solid var(--rule);
+    }
+    .stat-num {
+      font-family: var(--serif);
+      font-size: 36px;
+      font-weight: 400;
+      color: var(--ink);
+      display: block;
+      line-height: 1.1;
+      margin-bottom: 8px;
+    }
+    .stat-desc {
+      font-size: 15px;
+      font-weight: 400;
+      color: var(--ink-faint);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      line-height: 1.5;
+    }
+
+    .grid-section { margin-bottom: 3rem; }
+    .grid-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .grid-meta-left {
+      font-size: 15px;
+      font-weight: 300;
+      color: var(--ink-faint);
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 15px;
+      color: var(--ink-faint);
+    }
+    .legend-item { display: flex; align-items: center; gap: 8px; }
+    .ld { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .ld-past { background: var(--dot-past); opacity: 0.55; }
+    .ld-now  { background: var(--dot-now); }
+    .ld-fut  { background: transparent; border: 0.5px solid rgba(30,80,160,0.3); }
+
+    .grid-scroll { overflow-x: auto; }
+    .week-grid { display: grid; gap: var(--dg); width: fit-content; }
+    .dot {
+      width: var(--ds);
+      height: var(--ds);
+      border-radius: 50%;
+      background: transparent;
+      border: 0.5px solid rgba(30,80,160,0.25);
+    }
+    .dot.past { background: var(--dot-past); border-color: transparent; opacity: 0.4; }
+    .dot.now  { background: var(--dot-now); border-color: var(--dot-now); opacity: 1; }
+
+    .section {
+      border-top: 1px solid var(--rule);
+      padding-top: 2rem;
+      margin-bottom: 3rem;
+    }
+    .section-label {
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      margin: 0 0 1.5rem;
+    }
+    .fact-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 1.5rem;
+      border-top: 1px solid var(--rule);
+      padding: 18px 0;
+      align-items: baseline;
+    }
+    .fact-row:last-child { border-bottom: 1px solid var(--rule); }
+    .fact-label {
+      font-size: 20px;
+      font-weight: 300;
+      color: var(--ink-soft);
+      line-height: 1.5;
+    }
+    .fact-label small {
+      display: block;
+      font-size: 15px;
+      color: var(--ink-faint);
+      margin-top: 3px;
+      line-height: 1.5;
+    }
+    .fact-value {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 400;
+      color: var(--ink);
+      text-align: right;
+      white-space: nowrap;
+      line-height: 1.5;
+    }
+
+    .btn-reset {
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: none;
+      border: none;
+      color: var(--ink-faint);
+      cursor: pointer;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transition: color 0.2s;
+    }
+    .btn-reset:hover { color: var(--ink-soft); }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <div class="phase on" id="p1">
+    <p class="p1-eyebrow">삶을 주 단위로</p>
+    <h1 class="p1-title">당신은 지금까지<br>몇 주를 살았나요?</h1>
+    <p class="p1-body">
+      인간의 평균 수명은 약 4,000주입니다.<br>
+      점 하나가 한 주입니다. 지나간 주들과<br>
+      아직 오지 않은 주들을 함께 바라보세요.
+    </p>
+    <div class="field-block">
+      <span class="field-label">생년월일</span>
+      <input type="date" id="dob" max="">
+    </div>
+    <button class="btn-go" onclick="reveal()">
+      <span class="btn-go-line"></span>
+      <span>보기</span>
+    </button>
+  </div>
+
+  <div class="phase" id="p2">
+    <p class="p2-eyebrow">당신의 시간</p>
+    <h1 class="p2-title" id="p2-title">—</h1>
+    <p class="p2-sub" id="p2-sub">—</p>
+
+    <div class="stats" id="stats"></div>
+
+    <div class="grid-section">
+      <div class="grid-meta">
+        <span class="grid-meta-left">1행 = 1년 · 1점 = 1주</span>
+        <div class="legend">
+          <div class="legend-item"><div class="ld ld-past"></div><span>지난 주</span></div>
+          <div class="legend-item"><div class="ld ld-now"></div><span>지금</span></div>
+          <div class="legend-item"><div class="ld ld-fut"></div><span>남은 주</span></div>
+        </div>
+      </div>
+      <div class="grid-scroll">
+        <div class="week-grid" id="grid"></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <p class="section-label">몸의 시간</p>
+      <div id="body-facts"></div>
+    </div>
+
+    <div class="section">
+      <p class="section-label">지구와 우주의 시간</p>
+      <div id="cosmic-facts"></div>
+    </div>
+
+    <div class="section">
+      <p class="section-label">사회적 맥락</p>
+      <div id="social-facts"></div>
+    </div>
+
+    <button class="btn-reset" onclick="reset()">
+      <span class="btn-go-line"></span>
+      <span>다시 입력하기</span>
+    </button>
+  </div>
+
+</div>
+
+<script>
+const YEARS = 90, WPY = 52, TOTAL = YEARS * WPY;
+function fmt(n) { return Math.round(n).toLocaleString('ko-KR'); }
+
+function makeRows(data, el) {
+  el.innerHTML = data.map(d => `
+    <div class="fact-row">
+      <span class="fact-label">${d.label}${d.note ? `<small>${d.note}</small>` : ''}</span>
+      <span class="fact-value">${d.val}</span>
+    </div>`).join('');
+}
+
+function reveal() {
+  const val = document.getElementById('dob').value;
+  if (!val) { document.getElementById('dob').focus(); return; }
+  const dob = new Date(val);
+  const now = new Date();
+  if (dob >= now) return;
+
+  const msDay  = 86400000;
+  const days   = Math.floor((now - dob) / msDay);
+  const weeks  = Math.floor(days / 7);
+  const years  = Math.floor(days / 365.25);
+  const weeksLeft = Math.max(0, TOTAL - weeks);
+  const pct    = Math.min(100, Math.round(weeks / TOTAL * 100));
+
+  document.getElementById('p2-title').textContent = `${years}년의 시간`;
+  document.getElementById('p2-sub').textContent =
+    `${dob.toLocaleDateString('ko-KR')} 출생 · 90년 기준 ${pct}% 경과`;
+
+  document.getElementById('stats').innerHTML = [
+    { num: fmt(weeks),     desc: '살아온 주' },
+    { num: fmt(weeksLeft), desc: '남은 주' },
+    { num: fmt(days),      desc: '살아온 날' },
+    { num: `${pct}%`,      desc: '삶의 경과율' },
+  ].map(s =>
+    `<div class="stat"><span class="stat-num">${s.num}</span><span class="stat-desc">${s.desc}</span></div>`
+  ).join('');
+
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  grid.style.gridTemplateColumns = `repeat(${WPY}, var(--ds))`;
+  const frag = document.createDocumentFragment();
+  for (let r = 0; r < YEARS; r++) {
+    for (let c = 0; c < WPY; c++) {
+      const idx = r * WPY + c;
+      const dot = document.createElement('div');
+      dot.className = 'dot' + (idx < weeks ? ' past' : idx === weeks ? ' now' : '');
+      frag.appendChild(dot);
+    }
+  }
+  grid.appendChild(frag);
+
+  makeRows([
+    { label: '심장이 뛴 횟수',      note: '안정시 평균 75회/분 기준',         val: `약 ${fmt(days * 24 * 60 * 75)}번` },
+    { label: '호흡한 횟수',          note: '안정시 평균 16회/분 기준',         val: `약 ${fmt(days * 24 * 60 * 16)}번` },
+    { label: '수면으로 보낸 시간',   note: '하루 평균 8시간 기준',             val: `약 ${fmt(days / 3)}일` },
+    { label: '눈을 깜빡인 횟수',     note: '깨어있는 시간 기준 평균 15회/분', val: `약 ${fmt(days * 14400)}번` },
+  ], document.getElementById('body-facts'));
+
+  const kmAroundSun = Math.round(days / 365.25 * 940e6);
+  const kmGalactic  = Math.round(days * 86400 * 200);
+  makeRows([
+    { label: '지구가 자전한 횟수',             note: '하루에 정확히 1회',                     val: `${fmt(days)}회` },
+    { label: '지구가 태양을 공전한 횟수',       note: '1년에 정확히 1회',                     val: `${(days / 365.25).toFixed(1)}회` },
+    { label: '지구 공전으로 이동한 거리',        note: '연간 약 9억 4천만 km (NASA 기준)',     val: `약 ${(kmAroundSun / 1e8).toFixed(1)}억 km` },
+    { label: '태양의 은하 공전으로 이동한 거리', note: '태양은 약 200 km/s로 은하 중심 공전', val: `약 ${(kmGalactic / 1e12).toFixed(1)}조 km` },
+    { label: '경험한 보름달',                   note: '삭망월 주기 29.53일 기준',             val: `${fmt(Math.floor(days / 29.53))}번` },
+    { label: '계절이 바뀐 횟수',                note: '1계절 ≈ 91일',                         val: `${fmt(Math.floor(days / 91.31))}번` },
+  ], document.getElementById('cosmic-facts'));
+
+  const krPct = Math.min(100, Math.round(weeks / Math.round(83.5 * 52) * 100));
+  const workH = years >= 20 ? Math.round((Math.min(years, 65) - 20) * 1872) : 0;
+  const socialData = [
+    { label: '한국 기대수명 기준 경과율',         note: '통계청 2023년 기준 83.5세',                    val: `${krPct}%` },
+    { label: '지구상에서 함께 살아가는 동갑내기',  note: '세계 인구 약 80억 명, 연령대별 추산',         val: '약 1억 3천만 명' },
+    { label: '역사상 지구에 살다간 총 인류',        note: '인구학자 추산 (Population Reference Bureau)', val: '약 1,080억 명' },
+  ];
+  if (workH > 0) socialData.push({
+    label: '한국 평균 근로시간만큼 일했다면',
+    note: 'OECD 2023 기준 연간 1,872시간 (20~65세)',
+    val: `약 ${fmt(workH)}시간`
+  });
+  makeRows(socialData, document.getElementById('social-facts'));
+
+  document.getElementById('p1').classList.remove('on');
+  document.getElementById('p2').classList.add('on');
+}
+
+function reset() {
+  document.getElementById('p2').classList.remove('on');
+  document.getElementById('p1').classList.add('on');
+}
+
+document.getElementById('dob').max = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
